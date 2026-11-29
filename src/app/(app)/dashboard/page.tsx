@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   Database,
+  ExternalLink,
   Gauge,
   KeyRound,
   Sparkles,
@@ -34,8 +35,7 @@ export const metadata: Metadata = {
   description: 'A sample dashboard built with the starter primitives.',
 };
 
-// The environment card reads request-time configuration. This demo route is
-// allowed to block instead of rendering a static shell with placeholder status.
+// Environment card reads request-time configuration.
 export const instant = false;
 
 const METRICS = [
@@ -43,16 +43,14 @@ const METRICS = [
     label: 'Requests (7d)',
     value: '18,420',
     change: '+12.4%',
-    trend: 'up' as const,
     icon: Activity,
     data: [120, 168, 152, 210, 198, 246, 284],
     color: 'var(--brand)',
   },
   {
-    label: 'Average latency',
+    label: 'Avg latency',
     value: '412 ms',
     change: '−8.1%',
-    trend: 'up' as const,
     icon: Gauge,
     data: [520, 486, 498, 452, 440, 428, 412],
     color: 'var(--info)',
@@ -61,16 +59,14 @@ const METRICS = [
     label: 'Error rate',
     value: '0.42%',
     change: '−0.18 pts',
-    trend: 'up' as const,
     icon: TriangleAlert,
     data: [0.9, 0.74, 0.8, 0.61, 0.55, 0.48, 0.42],
     color: 'var(--warning)',
   },
   {
-    label: 'Tool calls',
+    label: 'Tool calls (7d)',
     value: '1,284',
     change: '+6.2%',
-    trend: 'up' as const,
     icon: KeyRound,
     data: [90, 112, 104, 148, 162, 171, 188],
     color: 'var(--ai)',
@@ -91,34 +87,43 @@ const ACTIVITY = [
   {
     event: 'Chat completion streamed',
     detail: 'openai-compatible · 812 tokens',
-    status: 'Success',
-    time: '2 minutes ago',
+    status: 'Success' as const,
+    time: '2 min ago',
   },
   {
     event: 'Structured output validated',
     detail: 'Zod schema accepted on first attempt',
-    status: 'Success',
-    time: '18 minutes ago',
+    status: 'Success' as const,
+    time: '18 min ago',
   },
   {
     event: 'Tool approval declined',
-    detail: 'Side-effect tool was blocked by policy',
-    status: 'Blocked',
-    time: '41 minutes ago',
+    detail: 'Side-effect tool blocked by policy',
+    status: 'Blocked' as const,
+    time: '41 min ago',
   },
   {
     event: 'Prompt saved',
     detail: 'PostgreSQL · prompts table',
-    status: 'Success',
-    time: '1 hour ago',
+    status: 'Success' as const,
+    time: '1 hr ago',
   },
   {
     event: 'Provider retry',
     detail: 'HTTP 429 · retried after 500 ms',
-    status: 'Retried',
-    time: '3 hours ago',
+    status: 'Retried' as const,
+    time: '3 hr ago',
   },
 ];
+
+const STATUS_VARIANT = {
+  Success: 'success',
+  Blocked: 'danger',
+  Retried: 'warning',
+} as const satisfies Record<
+  (typeof ACTIVITY)[number]['status'],
+  'success' | 'danger' | 'warning'
+>;
 
 export default async function DashboardPage() {
   await connection();
@@ -130,12 +135,12 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Sample dashboard"
-        description="A working example of the starter's layout, chart, table, and status primitives. The numbers below are illustrative and are not connected to a product or provider."
+        description="A working layout reference using the starter's card, chart, table, and status primitives. All numbers are illustrative and not connected to a real data source."
         badge={<Badge variant="warning">Sample data</Badge>}
         actions={
           <Link
             href="/playground"
-            className="rounded-btn bg-brand text-brand-foreground hover:bg-brand-hover inline-flex min-h-9 items-center gap-2 px-3.5 text-xs font-semibold"
+            className="rounded-btn bg-brand text-brand-foreground hover:bg-brand-hover inline-flex min-h-9 items-center gap-2 px-3.5 text-xs font-semibold transition-colors"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Open playground
@@ -143,30 +148,30 @@ export default async function DashboardPage() {
         }
       />
 
+      {/* ── Metric cards ─────────────────────────────────────────── */}
       <section
         aria-label="Sample metrics"
         className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {METRICS.map((metric) => {
           const Icon = metric.icon;
-
           return (
             <Card key={metric.label} className="p-5">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-text-secondary text-[13px] font-medium">
+                <div className="min-w-0">
+                  <p className="text-text-secondary text-xs font-medium">
                     {metric.label}
                   </p>
-                  <p className="text-text-primary mt-2 text-[28px] leading-none font-bold tracking-tight tabular-nums">
+                  <p className="text-text-primary mt-2 text-[26px] leading-none font-bold tracking-tight tabular-nums">
                     {metric.value}
                   </p>
                 </div>
-                <span className="border-border-subtle bg-elevated text-text-secondary flex h-9 w-9 items-center justify-center rounded-lg border">
+                <span className="border-border-subtle bg-elevated text-text-secondary flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
               </div>
               <div className="mt-4 flex items-end justify-between gap-3">
-                <span className="text-success text-xs font-semibold">
+                <span className="text-success text-xs font-semibold tabular-nums">
                   {metric.change}
                 </span>
                 <Sparkline data={metric.data} color={metric.color} />
@@ -176,22 +181,30 @@ export default async function DashboardPage() {
         })}
       </section>
 
+      {/* ── Chart + Environment/Next steps ───────────────────────── */}
       <div className="grid gap-5 xl:grid-cols-12">
+        {/* Request volume chart */}
         <Card className="min-w-0 xl:col-span-8">
           <CardHeader>
-            <div>
+            <div className="min-w-0">
               <CardTitle>Request volume</CardTitle>
               <p className="text-text-secondary mt-0.5 text-xs">
-                Illustrative seven-day series · requests and tool calls
+                Illustrative 7-day series · requests and tool calls
               </p>
             </div>
-            <div className="flex items-center gap-4 text-[11px]">
+            <div className="flex shrink-0 items-center gap-4 text-[11px]">
               <span className="text-text-secondary inline-flex items-center gap-1.5">
-                <span className="bg-brand h-2 w-2 rounded-full" />
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: 'var(--brand)' }}
+                />
                 Requests
               </span>
               <span className="text-text-secondary inline-flex items-center gap-1.5">
-                <span className="bg-ai h-2 w-2 rounded-full" />
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: 'var(--ai)' }}
+                />
                 Tool calls
               </span>
             </div>
@@ -208,7 +221,7 @@ export default async function DashboardPage() {
                   key: 'requests',
                   label: 'Requests',
                   color: 'var(--brand)',
-                  fillOpacity: 0.14,
+                  fillOpacity: 0.12,
                 },
                 {
                   key: 'toolCalls',
@@ -221,19 +234,22 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
+        {/* Environment + Next steps stacked */}
         <div className="min-w-0 space-y-5 xl:col-span-4">
+          {/* Environment */}
           <Card>
             <CardHeader>
               <CardTitle>Environment</CardTitle>
               <Badge variant="info">Runtime</Badge>
             </CardHeader>
             <CardContent className="space-y-3">
+              {/* AI provider */}
               <div className="border-border-subtle flex items-start justify-between gap-3 border-b pb-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-text-primary text-xs font-medium">
                     AI provider
                   </p>
-                  <p className="text-text-secondary mt-0.5 text-[11px]">
+                  <p className="text-text-secondary mt-0.5 truncate text-[11px]">
                     {ai.configured
                       ? `${ai.provider} · ${ai.model}`
                       : ai.issue === 'invalid_configuration'
@@ -246,8 +262,9 @@ export default async function DashboardPage() {
                 </Badge>
               </div>
 
+              {/* PostgreSQL */}
               <div className="border-border-subtle flex items-start justify-between gap-3 border-b pb-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-text-primary text-xs font-medium">
                     PostgreSQL
                   </p>
@@ -262,8 +279,9 @@ export default async function DashboardPage() {
                 </Badge>
               </div>
 
+              {/* Node env */}
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="min-w-0">
                   <p className="text-text-primary text-xs font-medium">
                     Node environment
                   </p>
@@ -276,7 +294,7 @@ export default async function DashboardPage() {
 
               <Link
                 href="/playground"
-                className="rounded-btn border-border-subtle bg-elevated hover:border-border-strong mt-1 flex min-h-9 items-center justify-between border px-3 text-xs font-medium"
+                className="rounded-btn border-border-subtle bg-elevated hover:border-border-strong mt-1 flex min-h-9 items-center justify-between gap-2 border px-3 text-xs font-medium transition-colors"
               >
                 Inspect AI configuration
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -284,11 +302,12 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
+          {/* Next steps */}
           <Card>
             <CardHeader>
               <CardTitle>Next steps</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="space-y-0.5">
               {[
                 {
                   label: 'Connect an AI provider',
@@ -323,7 +342,7 @@ export default async function DashboardPage() {
                     rel="noreferrer"
                     className="rounded-btn hover:bg-hover flex items-start justify-between gap-3 px-2 py-2 transition-colors"
                   >
-                    <span>
+                    <span className="min-w-0">
                       <span className="text-text-primary block text-xs font-medium">
                         {step.label}
                       </span>
@@ -331,7 +350,7 @@ export default async function DashboardPage() {
                         {step.detail}
                       </span>
                     </span>
-                    <ArrowRight className="text-text-disabled mt-1 h-3.5 w-3.5 shrink-0" />
+                    <ExternalLink className="text-text-disabled mt-0.5 h-3.5 w-3.5 shrink-0" />
                   </a>
                 ) : (
                   <Link
@@ -339,7 +358,7 @@ export default async function DashboardPage() {
                     href={step.href}
                     className="rounded-btn hover:bg-hover flex items-start justify-between gap-3 px-2 py-2 transition-colors"
                   >
-                    <span>
+                    <span className="min-w-0">
                       <span className="text-text-primary block text-xs font-medium">
                         {step.label}
                       </span>
@@ -347,7 +366,7 @@ export default async function DashboardPage() {
                         {step.detail}
                       </span>
                     </span>
-                    <ArrowRight className="text-text-disabled mt-1 h-3.5 w-3.5 shrink-0" />
+                    <ArrowRight className="text-text-disabled mt-0.5 h-3.5 w-3.5 shrink-0" />
                   </Link>
                 ),
               )}
@@ -356,22 +375,23 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {/* ── Recent activity table ─────────────────────────────────── */}
       <Card>
         <CardHeader>
-          <div>
+          <div className="min-w-0">
             <CardTitle>Recent activity</CardTitle>
             <p className="text-text-secondary mt-0.5 text-xs">
               Illustrative events from the AI boundary and persistence layer
             </p>
           </div>
-          <Badge>Sample</Badge>
+          <Badge variant="warning">Sample</Badge>
         </CardHeader>
         <CardContent className="px-0 pb-0">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Event</TableHead>
-                <TableHead>Detail</TableHead>
+                <TableHead className="hidden sm:table-cell">Detail</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">When</TableHead>
               </TableRow>
@@ -380,19 +400,11 @@ export default async function DashboardPage() {
               {ACTIVITY.map((row) => (
                 <TableRow key={`${row.event}-${row.time}`}>
                   <TableCell className="font-medium">{row.event}</TableCell>
-                  <TableCell className="text-text-secondary text-xs">
+                  <TableCell className="text-text-secondary hidden text-xs sm:table-cell">
                     {row.detail}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant={
-                        row.status === 'Success'
-                          ? 'success'
-                          : row.status === 'Blocked'
-                            ? 'danger'
-                            : 'warning'
-                      }
-                    >
+                    <Badge variant={STATUS_VARIANT[row.status]}>
                       {row.status}
                     </Badge>
                   </TableCell>
@@ -415,11 +427,12 @@ export default async function DashboardPage() {
         </CardContent>
       </Card>
 
+      {/* ── Disclaimer ───────────────────────────────────────────── */}
       <p className="text-text-muted flex items-start gap-2 text-xs leading-relaxed">
         <Database className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        This dashboard is intentionally static. It demonstrates composition and
-        does not query a database or call an AI provider. Use it as a layout
-        reference, then replace the sample data with your own.
+        This dashboard is intentionally static. It demonstrates the layout
+        primitives and does not query a database or call an AI provider. Replace
+        the sample data with your own application content.
       </p>
     </div>
   );

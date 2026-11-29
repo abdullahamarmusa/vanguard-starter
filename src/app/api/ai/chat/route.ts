@@ -1,8 +1,29 @@
+/**
+ * POST /api/ai/chat
+ *
+ * Accepts a conversation and streams assistant text deltas back as SSE.
+ *
+ * Credential resolution priority:
+ *  1. x-playground-token header — session token created by /api/ai/connect
+ *     when a developer supplies their own credentials in the playground UI.
+ *  2. Server environment variables (AI_API_KEY, AI_MODEL, etc.) — used for
+ *     the default configured state.
+ *
+ * Security:
+ * - API keys are never accepted in the request body.
+ * - The session token is an opaque 64-hex-char value; the actual key lives
+ *   only in the server-side session store.
+ * - Provider errors are sanitised before being sent to the client.
+ */
 import { connection } from 'next/server';
 import { getAiConfig } from '@/lib/ai/config';
 import { toPublicAiError } from '@/lib/ai/errors';
 import { createOpenAICompatibleProvider } from '@/lib/ai/openai-compatible';
-import { chatRequestSchema } from '@/lib/validation';
+import { getSession } from '@/lib/ai/session-store';
+import {
+  chatRequestSchema,
+  playgroundSessionTokenSchema,
+} from '@/lib/validation';
 
 const SYSTEM_PROMPT = `You are the assistant inside Vanguard Starter, a technical demo application.
 Answer clearly and concisely. If a question requires current or private data that you do not have, say so instead of guessing.
@@ -16,7 +37,6 @@ export async function POST(request: Request) {
   await connection();
 
   let body: unknown;
-
   try {
     body = await request.json();
   } catch {
@@ -28,7 +48,6 @@ export async function POST(request: Request) {
   }
 
   const parsed = chatRequestSchema.safeParse(body);
-
   if (!parsed.success) {
     return jsonError(
       'invalid_request',
@@ -37,15 +56,38 @@ export async function POST(request: Request) {
     );
   }
 
+  // --- Resolve provider config ---
   let provider: ReturnType<typeof createOpenAICompatibleProvider>;
 
-  try {
-    provider = createOpenAICompatibleProvider(getAiConfig());
-  } catch (error) {
-    const publicError = toPublicAiError(error);
-    return jsonError(publicError.code, publicError.message, 503);
+  const rawToken = request.headers.get('x-playground-token');
+  if (rawToken !== null) {
+    // Developer-supplied credentials via playground session.
+    const tokenParsed = playgroundSessionTokenSchema.safeParse(rawToken);
+    if (!tokenParsed.success) {
+      return jsonError('invalid_request', 'Invalid session token.', 400);
+    }
+
+    const sessionConfig = getSession(tokenParsed.data);
+    if (!sessionConfig) {
+      return jsonError(
+        'session_expired',
+        'The playground session has expired. Please reconnect.',
+        401,
+      );
+    }
+
+    provider = createOpenAICompatibleProvider(sessionConfig);
+  } else {
+    // Fall back to server environment variables.
+    try {
+      provider = createOpenAICompatibleProvider(getAiConfig());
+    } catch (error) {
+      const publicError = toPublicAiError(error);
+      return jsonError(publicError.code, publicError.message, 503);
+    }
   }
 
+  // --- Stream ---
   const encoder = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
@@ -70,7 +112,7 @@ export async function POST(request: Request) {
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         } catch {
-          // The client disconnected before the stream completed.
+          // Client disconnected.
         }
       };
 

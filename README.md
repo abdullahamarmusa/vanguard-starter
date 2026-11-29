@@ -28,17 +28,17 @@ The application boots, builds, and runs locally with zero external accounts or A
 
 ## 4. Technology Stack
 
-| Layer            | Technology                                                                 |
-| ---------------- | -------------------------------------------------------------------------- |
-| Framework        | Next.js 16 (App Router, Cache Components, Turbopack), React 19             |
-| Language         | TypeScript (strict mode)                                                   |
-| Styling          | Tailwind CSS 4 (`@tailwindcss/turbopack`), CSS custom properties           |
-| Validation       | Zod 4                                                                      |
-| Database         | Optional PostgreSQL 17 with Drizzle ORM (`postgres` driver) & Drizzle Kit  |
-| AI Integration   | Provider-neutral OpenAI-compatible Chat Completions adapter over `fetch`   |
-| Icons & Fonts    | `lucide-react`, `@fontsource-variable/plus-jakarta-sans`, `jetbrains-mono` |
-| Static Quality   | ESLint 9 (`eslint-config-next`), Prettier 3 (`prettier-plugin-tailwindcss`) |
-| PWA              | App Router `manifest.ts`, service worker (`public/sw.js`), offline page    |
+| Layer          | Technology                                                                  |
+| -------------- | --------------------------------------------------------------------------- |
+| Framework      | Next.js 16 (App Router, Cache Components, Turbopack), React 19              |
+| Language       | TypeScript (strict mode)                                                    |
+| Styling        | Tailwind CSS 4 (`@tailwindcss/turbopack`), CSS custom properties            |
+| Validation     | Zod 4                                                                       |
+| Database       | Optional PostgreSQL 17 with Drizzle ORM (`postgres` driver) & Drizzle Kit   |
+| AI Integration | Provider-neutral OpenAI-compatible Chat Completions adapter over `fetch`    |
+| Icons & Fonts  | `lucide-react`, `@fontsource-variable/plus-jakarta-sans`, `jetbrains-mono`  |
+| Static Quality | ESLint 9 (`eslint-config-next`), Prettier 3 (`prettier-plugin-tailwindcss`) |
+| PWA            | App Router `manifest.ts`, service worker (`public/sw.js`), offline page     |
 
 ## 5. Included Capabilities
 
@@ -99,18 +99,18 @@ Copy-Item .env.example .env
 
 Key variables (see [docs/configuration.md](docs/configuration.md) for the complete reference):
 
-| Variable                 | Purpose                                                           | Required |
-| ------------------------ | ----------------------------------------------------------------- | -------- |
-| `AI_PROVIDER`            | Adapter identifier (`openai-compatible`)                          | No       |
+| Variable                 | Purpose                                                             | Required |
+| ------------------------ | ------------------------------------------------------------------- | -------- |
+| `AI_PROVIDER`            | Adapter identifier (`openai-compatible`)                            | No       |
 | `AI_BASE_URL`            | Base URL for Chat Completions (default `https://api.openai.com/v1`) | No       |
-| `AI_API_KEY`             | Server-only Bearer API key for your AI provider                   | No       |
-| `AI_MODEL`               | Model identifier (required alongside `AI_API_KEY` for AI routes)  | No       |
-| `AI_TEMPERATURE`         | Sampling temperature (`0`–`2`, default `0.7`)                     | No       |
-| `AI_MAX_OUTPUT_TOKENS`   | Max completion tokens (`1`–`100000`, default `1024`)              | No       |
-| `AI_TIMEOUT_MS`          | Per-request timeout in ms (`1000`–`300000`, default `60000`)      | No       |
-| `AI_MAX_RETRIES`         | Retry count for `408`/`429`/`5xx` (`0`–`5`, default `2`)          | No       |
-| `DATABASE_URL`           | Runtime PostgreSQL connection string (`app_runtime`)              | No       |
-| `MIGRATION_DATABASE_URL` | Schema-owner connection string for `pnpm db:migrate`              | No       |
+| `AI_API_KEY`             | Server-only Bearer API key for your AI provider                     | No       |
+| `AI_MODEL`               | Model identifier (required alongside `AI_API_KEY` for AI routes)    | No       |
+| `AI_TEMPERATURE`         | Sampling temperature (`0`–`2`, default `0.7`)                       | No       |
+| `AI_MAX_OUTPUT_TOKENS`   | Max completion tokens (`1`–`100000`, default `1024`)                | No       |
+| `AI_TIMEOUT_MS`          | Per-request timeout in ms (`1000`–`300000`, default `60000`)        | No       |
+| `AI_MAX_RETRIES`         | Retry count for `408`/`429`/`5xx` (`0`–`5`, default `2`)            | No       |
+| `DATABASE_URL`           | Runtime PostgreSQL connection string (`app_runtime`)                | No       |
+| `MIGRATION_DATABASE_URL` | Schema-owner connection string for `pnpm db:migrate`                | No       |
 
 Never commit `.env` or `.env.local` files, and never expose server secrets with `NEXT_PUBLIC_`.
 
@@ -155,17 +155,17 @@ If you want to run the `/prompts` persistence example locally:
 
 ## 12. Available Package Scripts
 
-| Script              | Description                                              |
-| ------------------- | -------------------------------------------------------- |
-| `pnpm dev`          | Start the Next.js development server (`next dev`)        |
-| `pnpm build`        | Build the production application (`next build`)          |
-| `pnpm start`        | Serve the production build (`next start`)                |
-| `pnpm typecheck`    | Generate Next.js route types and run `tsc --noEmit`      |
-| `pnpm lint`         | Run ESLint across the repository (`eslint .`)            |
-| `pnpm format`       | Format files with Prettier (`prettier --write .`)        |
-| `pnpm format:check` | Verify Prettier formatting without modifying files       |
-| `pnpm db:generate`  | Generate SQL migrations from `src/server/db/schema.ts`   |
-| `pnpm db:migrate`   | Apply pending migrations using `MIGRATION_DATABASE_URL`  |
+| Script              | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `pnpm dev`          | Start the Next.js development server (`next dev`)       |
+| `pnpm build`        | Build the production application (`next build`)         |
+| `pnpm start`        | Serve the production build (`next start`)               |
+| `pnpm typecheck`    | Generate Next.js route types and run `tsc --noEmit`     |
+| `pnpm lint`         | Run ESLint across the repository (`eslint .`)           |
+| `pnpm format`       | Format files with Prettier (`prettier --write .`)       |
+| `pnpm format:check` | Verify Prettier formatting without modifying files      |
+| `pnpm db:generate`  | Generate SQL migrations from `src/server/db/schema.ts`  |
+| `pnpm db:migrate`   | Apply pending migrations using `MIGRATION_DATABASE_URL` |
 
 ## 13. Production Build
 

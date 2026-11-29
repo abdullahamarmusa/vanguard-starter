@@ -53,33 +53,34 @@
     --bg-app: #f6f8fa;
     --bg-sidebar: #ffffff;
     --bg-surface: #ffffff;
-    --bg-elevated: #f1f5f9;
-    --bg-hover: #e9eef4;
+    --bg-elevated: #f0f4f7;
+    --bg-hover: #e8edf3;
 
-    --border-subtle: #e2e8f0;
-    --border-strong: #cbd5e1;
+    --border-subtle: #e4eaf0;
+    --border-strong: #c8d3de;
 
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --text-disabled: #94a3b8;
+    --text-primary: #101828;
+    --text-secondary: #475467;
+    --text-muted: #667085;
+    --text-disabled: #98a2b3;
 
-    --brand: #0f766e;
-    --brand-hover: #115e59;
+    --brand: #087f78;
+    --brand-hover: #066b66;
     --brand-foreground: #ffffff;
-    --brand-soft: rgba(15, 118, 110, 0.09);
-    --brand-border: rgba(15, 118, 110, 0.28);
-    --teal: #0d9488;
-    --teal-soft: rgba(13, 148, 136, 0.1);
+    --brand-soft: rgba(8, 127, 120, 0.08);
+    --brand-border: rgba(8, 127, 120, 0.25);
+    --teal: #087f78;
+    --teal-soft: rgba(8, 127, 120, 0.08);
 
-    --info: #2563eb;
-    --ai: #7c3aed;
-    --success: #15803d;
-    --warning: #b45309;
-    --danger: #b91c1c;
+    --info: #1d6fdb;
+    --ai: #6941c6;
+    --success: #16845b;
+    --warning: #b54708;
+    --danger: #d94848;
 
-    --shadow-card-value: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --shadow-elevated-value: 0 18px 40px -18px rgba(15, 23, 42, 0.28);
+    --shadow-card-value:
+      0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+    --shadow-elevated-value: 0 20px 40px -16px rgba(16, 24, 40, 0.24);
 
     --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 
@@ -177,15 +178,20 @@
 .hero-glow {
   background:
     radial-gradient(
-      640px 260px at 78% 8%,
-      color-mix(in srgb, var(--brand) 14%, transparent),
+      560px 220px at 76% 10%,
+      color-mix(in srgb, var(--brand) 10%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      520px 240px at 12% 92%,
-      color-mix(in srgb, var(--info) 9%, transparent),
+      440px 200px at 10% 90%,
+      color-mix(in srgb, var(--info) 7%, transparent),
       transparent 70%
     );
+}
+
+/* Section divider used between alternating landing sections */
+.section-alt {
+  background-color: color-mix(in srgb, var(--bg-surface) 50%, transparent);
 }
 
 /* Thin, theme-aware scrollbars. */

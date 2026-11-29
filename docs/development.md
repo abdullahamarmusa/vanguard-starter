@@ -14,17 +14,17 @@ pnpm dev
 
 ## Scripts
 
-| Script              | What it does                               |
-| ------------------- | ------------------------------------------ |
-| `pnpm dev`          | Next.js development server                 |
-| `pnpm build`        | Production build with type checking        |
-| `pnpm start`        | Serve the production build                 |
-| `pnpm typecheck`    | `next typegen && tsc --noEmit`             |
-| `pnpm lint`         | ESLint over the repository                 |
-| `pnpm format`       | Prettier write                             |
-| `pnpm format:check` | Prettier check                             |
-| `pnpm db:generate`  | Generate a Drizzle migration               |
-| `pnpm db:migrate`   | Apply pending migrations                   |
+| Script              | What it does                        |
+| ------------------- | ----------------------------------- |
+| `pnpm dev`          | Next.js development server          |
+| `pnpm build`        | Production build with type checking |
+| `pnpm start`        | Serve the production build          |
+| `pnpm typecheck`    | `next typegen && tsc --noEmit`      |
+| `pnpm lint`         | ESLint over the repository          |
+| `pnpm format`       | Prettier write                      |
+| `pnpm format:check` | Prettier check                      |
+| `pnpm db:generate`  | Generate a Drizzle migration        |
+| `pnpm db:migrate`   | Apply pending migrations            |
 
 > **Note:** The free open-source edition of Vanguard Starter does not currently
 > ship with an automated test suite. Add your preferred test runner (such as

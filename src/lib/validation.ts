@@ -1,5 +1,31 @@
 import { z } from 'zod';
 
+export const playgroundConnectSchema = z.object({
+  baseUrl: z
+    .string()
+    .trim()
+    .url('API Base URL must be a valid URL (e.g. https://api.openai.com/v1).')
+    .max(512, 'API Base URL is too long.'),
+  apiKey: z
+    .string()
+    .trim()
+    .min(1, 'API key is required.')
+    .max(512, 'API key is too long.'),
+  model: z
+    .string()
+    .trim()
+    .min(1, 'Model ID is required.')
+    .max(128, 'Model ID is too long.')
+    // Reject obvious injection attempts in the model field
+    .regex(/^[\w./:@-]+$/, 'Model ID contains invalid characters.'),
+});
+
+export type PlaygroundConnectInput = z.infer<typeof playgroundConnectSchema>;
+
+export const playgroundSessionTokenSchema = z
+  .string()
+  .regex(/^[0-9a-f]{64}$/, 'Invalid session token.');
+
 export const promptInputSchema = z.object({
   title: z
     .string()

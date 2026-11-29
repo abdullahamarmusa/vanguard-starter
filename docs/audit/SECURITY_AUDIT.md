@@ -87,14 +87,14 @@ must enforce authorization, not just hide UI.
 
 ## Input validation and abuse limits
 
-| Input              | Validation                                               |
-| ------------------ | -------------------------------------------------------- |
+| Input              | Validation                                                |
+| ------------------ | --------------------------------------------------------- |
 | Chat body          | Zod: 1–30 messages, 1–6,000 characters each, 30,000 total |
-| Prompt create      | Zod: title 1–120, body 1–8,000, trimmed                  |
-| Prompt delete      | Zod UUID                                                 |
-| Tool arguments     | JSON parse plus the tool's Zod schema                         |
-| Environment        | Zod with bounded numeric ranges                               |
-| Provider responses | Zod wire schemas; invalid shapes become typed errors          |
+| Prompt create      | Zod: title 1–120, body 1–8,000, trimmed                   |
+| Prompt delete      | Zod UUID                                                  |
+| Tool arguments     | JSON parse plus the tool's Zod schema                     |
+| Environment        | Zod with bounded numeric ranges                           |
+| Provider responses | Zod wire schemas; invalid shapes become typed errors      |
 
 Limits that are missing:
 
