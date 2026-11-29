@@ -3,18 +3,18 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'VANGUARD',
-    short_name: 'VANGUARD',
+    name: 'Vanguard Starter',
+    short_name: 'Vanguard Starter',
     description:
-      'Business intelligence and revenue operations for independent software teams.',
+      'A free, open-source foundation for building modern SaaS, AI applications, and agentic products.',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     display_override: ['standalone', 'minimal-ui'],
     orientation: 'any',
-    background_color: '#0D0E11',
-    theme_color: '#0D0E11',
-    categories: ['business', 'productivity'],
+    background_color: '#f6f8fa',
+    theme_color: '#0f766e',
+    categories: ['developer', 'productivity'],
     icons: [
       {
         src: '/icons/icon-192.png',

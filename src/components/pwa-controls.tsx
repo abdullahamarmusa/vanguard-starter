@@ -34,6 +34,9 @@ function getIosInstallHelpVisibility() {
   return isIosDevice() && !isStandalone();
 }
 
+const ACTION_CLASS =
+  'rounded-btn border-border-subtle bg-surface text-text-secondary hover:bg-hover hover:text-text-primary inline-flex min-h-8 items-center justify-center border px-2.5 text-[11px] font-medium transition-colors';
+
 export function PwaControls({
   showControls = true,
 }: {
@@ -131,21 +134,25 @@ export function PwaControls({
   }
 
   return (
-    <div className="pwa-controls" aria-label="App options">
+    <div className="flex items-center gap-1.5" aria-label="App options">
       {installPrompt && (
-        <button className="pwa-action" onClick={install} type="button">
+        <button className={ACTION_CLASS} onClick={install} type="button">
           Install app
         </button>
       )}
       {showIosInstructions && (
-        <details className="pwa-install-help">
-          <summary className="pwa-action">Install</summary>
-          <p>In Safari, tap Share, then choose Add to Home Screen.</p>
+        <details className="relative">
+          <summary className={`${ACTION_CLASS} cursor-pointer list-none`}>
+            Install
+          </summary>
+          <p className="rounded-card border-border-subtle bg-surface shadow-elevated absolute right-0 bottom-full z-30 mb-2 w-60 border p-3 text-xs leading-relaxed">
+            In Safari, tap Share, then choose Add to Home Screen.
+          </p>
         </details>
       )}
       {updateAvailable && (
         <button
-          className="pwa-action pwa-update"
+          className={`${ACTION_CLASS} border-brand-border bg-brand-soft text-brand`}
           onClick={applyUpdate}
           type="button"
         >

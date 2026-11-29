@@ -3,14 +3,7 @@ import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   variant?:
-    | 'default'
-    | 'brand'
-    | 'teal'
-    | 'success'
-    | 'warning'
-    | 'danger'
-    | 'info'
-    | 'ai';
+    'default' | 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'ai';
 }
 
 export function Badge({
@@ -21,7 +14,6 @@ export function Badge({
   const styles: Record<NonNullable<BadgeProps['variant']>, string> = {
     default: 'bg-elevated text-text-secondary border-border-subtle',
     brand: 'bg-brand-soft text-brand border-brand-border',
-    teal: 'bg-teal-soft text-teal-brand border-teal-brand/30',
     success: 'bg-success/15 text-success border-success/30',
     warning: 'bg-warning/15 text-warning border-warning/30',
     danger: 'bg-danger/15 text-danger border-danger/30',

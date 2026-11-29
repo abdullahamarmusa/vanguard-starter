@@ -1,19 +1,15 @@
 import { defineConfig } from 'drizzle-kit';
 
-const migrationDatabaseUrl = process.env.MIGRATION_DATABASE_URL;
-
-if (!migrationDatabaseUrl) {
-  throw new Error(
-    'MIGRATION_DATABASE_URL must be set to generate or apply migrations.',
-  );
-}
-
+/**
+ * `generate` only reads the schema; `migrate` needs a real connection string.
+ * Set MIGRATION_DATABASE_URL in `.env` before running either command.
+ */
 export default defineConfig({
   schema: './src/server/db/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: migrationDatabaseUrl,
+    url: process.env.MIGRATION_DATABASE_URL ?? '',
   },
   strict: true,
   verbose: true,

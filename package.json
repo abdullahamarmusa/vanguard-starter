@@ -1,43 +1,41 @@
 {
-  "name": "vanguard",
-  "version": "0.1.0",
+  "name": "vanguard-starter",
+  "version": "1.0.0",
+  "description": "A free, open-source foundation for building modern SaaS, AI applications, and agentic products.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abdullahamarmusa/vanguard-starter.git"
+  },
+  "homepage": "https://github.com/abdullahamarmusa/vanguard-starter",
   "scripts": {
     "dev": "next dev",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "test:db": "vitest run tests/db/tenant-isolation.integration.test.ts",
-    "test:e2e": "playwright test",
-    "test:pwa": "playwright test --config playwright.pwa.config.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
-    "@auth/drizzle-adapter": "^1.11.3",
-    "@fontsource-variable/inter-tight": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
-    "@paper-design/shaders": "0.0.82",
-    "@paper-design/shaders-react": "0.0.82",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^0.468.0",
     "next": "16.4.6",
-    "next-auth": "^4.24.15",
     "postgres": "^4.1.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "server-only": "^0.0.1",
     "tailwind-merge": "^2.6.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.2",
     "@types/react": "^19",
@@ -48,8 +46,10 @@
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5",
-    "vitest": "^5.1.1"
+    "typescript": "^5"
   },
-  "packageManager": "pnpm@11.20.0"
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": ">=24"
+  }
 }

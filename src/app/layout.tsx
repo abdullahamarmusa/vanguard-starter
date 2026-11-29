@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource-variable/inter-tight';
 import '@fontsource-variable/jetbrains-mono';
 import './globals.css';
 
+const themeScript = `(function () {
+  try {
+    var stored = localStorage.getItem('theme');
+    if (stored === 'dark') document.documentElement.classList.add('dark');
+    if (stored === 'light') document.documentElement.classList.remove('dark');
+  } catch (error) {}
+})();`;
+
 export const metadata: Metadata = {
-  applicationName: 'VANGUARD',
+  applicationName: 'Vanguard Starter',
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/icons/icon-192.png',
@@ -14,26 +21,33 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'VANGUARD',
+    title: 'Vanguard Starter',
   },
   title: {
-    default: 'VANGUARD',
-    template: '%s · VANGUARD',
+    default:
+      'Vanguard Starter — Free, open-source SaaS, AI, and agentic foundation',
+    template: '%s · Vanguard Starter',
   },
   description:
-    'Business intelligence and revenue operations for independent software teams.',
+    'A free, open-source foundation for building modern SaaS, AI applications, and agentic products.',
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0D0E11',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f6f8fa' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1120' },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="bg-app text-text-primary min-h-screen font-sans antialiased">
         {children}
       </body>

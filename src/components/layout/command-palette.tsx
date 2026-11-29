@@ -1,20 +1,25 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import type React from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
-  BarChart3,
-  Bot,
-  Briefcase,
-  Building2,
-  FileSearch,
-  Home,
-  Megaphone,
+  Blocks,
+  BookMarked,
+  BookOpen,
+  ExternalLink,
+  FileCog,
+  Github,
+  LayoutDashboard,
+  Rocket,
   Search,
+  Server,
   Sparkles,
 } from 'lucide-react';
-import { usePrototypeStore } from '@/store/prototype-context';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
+import { DOCS, REPO_URL } from '@/lib/constants';
+import { cn } from '@/lib/utils';
 
 interface CommandEntry {
   id: string;
@@ -22,174 +27,167 @@ interface CommandEntry {
   label: string;
   meta: string;
   href: string;
+  external?: boolean;
   icon: React.ReactNode;
 }
 
-export function CommandPalette() {
+const ENTRIES: CommandEntry[] = [
+  {
+    id: 'dashboard',
+    group: 'Pages',
+    label: 'Dashboard',
+    meta: 'Sample metrics and environment status',
+    href: '/dashboard',
+    icon: <LayoutDashboard className="text-brand h-4 w-4" />,
+  },
+  {
+    id: 'playground',
+    group: 'Pages',
+    label: 'AI Playground',
+    meta: 'Stream a response from the configured provider',
+    href: '/playground',
+    icon: <Sparkles className="text-ai h-4 w-4" />,
+  },
+  {
+    id: 'prompts',
+    group: 'Pages',
+    label: 'Saved Prompts',
+    meta: 'PostgreSQL-backed prompt library',
+    href: '/prompts',
+    icon: <BookMarked className="text-info h-4 w-4" />,
+  },
+  {
+    id: 'ui-kit',
+    group: 'Pages',
+    label: 'UI Kit',
+    meta: 'Buttons, badges, tables, dialogs, and charts',
+    href: '/ui-kit',
+    icon: <Blocks className="text-brand h-4 w-4" />,
+  },
+  {
+    id: 'getting-started',
+    group: 'Documentation',
+    label: 'Getting started',
+    meta: 'Install, configure, and run the starter',
+    href: DOCS.gettingStarted,
+    external: true,
+    icon: <Rocket className="text-brand h-4 w-4" />,
+  },
+  {
+    id: 'architecture',
+    group: 'Documentation',
+    label: 'Architecture',
+    meta: 'Application layers and boundaries',
+    href: DOCS.architecture,
+    external: true,
+    icon: <BookOpen className="text-info h-4 w-4" />,
+  },
+  {
+    id: 'configuration',
+    group: 'Documentation',
+    label: 'Configuration',
+    meta: 'Environment variables and AI providers',
+    href: DOCS.configuration,
+    external: true,
+    icon: <FileCog className="text-warning h-4 w-4" />,
+  },
+  {
+    id: 'deployment',
+    group: 'Documentation',
+    label: 'Deployment',
+    meta: 'Build, runtime, and database operations',
+    href: DOCS.deployment,
+    external: true,
+    icon: <Server className="text-success h-4 w-4" />,
+  },
+  {
+    id: 'github',
+    group: 'Project',
+    label: 'GitHub repository',
+    meta: 'Source, issues, and releases',
+    href: REPO_URL,
+    external: true,
+    icon: <Github className="text-text-secondary h-4 w-4" />,
+  },
+];
+
+export function CommandPalette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const {
-    commandOpen,
-    setCommandOpen,
-    prospects,
-    campaigns,
-    agents,
-    analyses,
-  } = usePrototypeStore();
   const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    if (!commandOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCommandOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commandOpen, setCommandOpen]);
-
-  const entries = useMemo<CommandEntry[]>(() => {
-    const pages: CommandEntry[] = [
-      {
-        id: 'p_dash',
-        group: 'Navigation',
-        label: 'Dashboard',
-        meta: 'Business intelligence overview',
-        href: '/dashboard',
-        icon: <Home className="text-brand h-4 w-4" />,
-      },
-      {
-        id: 'p_analyze',
-        group: 'Navigation',
-        label: 'Analyze an Offer',
-        meta: 'Start a new URL or idea analysis',
-        href: '/analyze',
-        icon: <Sparkles className="text-brand h-4 w-4" />,
-      },
-      {
-        id: 'p_prospects',
-        group: 'Navigation',
-        label: 'Prospects',
-        meta: 'Discover & qualify companies',
-        href: '/prospects',
-        icon: <FileSearch className="text-info h-4 w-4" />,
-      },
-      {
-        id: 'p_campaigns',
-        group: 'Navigation',
-        label: 'Campaigns',
-        meta: 'Outreach & human approvals',
-        href: '/campaigns',
-        icon: <Megaphone className="text-ai h-4 w-4" />,
-      },
-      {
-        id: 'p_workspace',
-        group: 'Navigation',
-        label: 'Workspace',
-        meta: 'Offers, ICPs, research & resources',
-        href: '/workspace',
-        icon: <Briefcase className="text-teal-brand h-4 w-4" />,
-      },
-      {
-        id: 'p_reports',
-        group: 'Navigation',
-        label: 'Reports',
-        meta: 'Performance, funnel & saved reports',
-        href: '/reports',
-        icon: <BarChart3 className="text-brand h-4 w-4" />,
-      },
-      {
-        id: 'p_agents',
-        group: 'Navigation',
-        label: 'AI Agents',
-        meta: 'Specialized agent library',
-        href: '/agents',
-        icon: <Bot className="text-ai h-4 w-4" />,
-      },
-    ];
-
-    const prospectEntries: CommandEntry[] = prospects.slice(0, 5).map((p) => ({
-      id: `pr_${p.id}`,
-      group: 'Prospects (Illustrative)',
-      label: p.name,
-      meta: `${p.industry} · ${p.matchScore}% Match`,
-      href: `/prospects?selected=${p.id}`,
-      icon: <Building2 className="text-teal-brand h-4 w-4" />,
-    }));
-
-    const campaignEntries: CommandEntry[] = campaigns.slice(0, 4).map((c) => ({
-      id: `cm_${c.id}`,
-      group: 'Campaigns',
-      label: c.name,
-      meta: `${c.status} · ${c.qualifiedLeads} qualified leads`,
-      href: `/campaigns?selected=${c.id}`,
-      icon: <Megaphone className="text-brand h-4 w-4" />,
-    }));
-
-    const analysisEntries: CommandEntry[] = analyses.slice(0, 3).map((a) => ({
-      id: `an_${a.id}`,
-      group: 'Analyses',
-      label: a.inputValue,
-      meta: `${a.status} · ${a.matchesFound} matches`,
-      href:
-        a.status === 'completed'
-          ? `/analyze/${a.id}/results`
-          : `/analyze/${a.id}`,
-      icon: <Sparkles className="text-ai h-4 w-4" />,
-    }));
-
-    const agentEntries: CommandEntry[] = agents.slice(0, 3).map((ag) => ({
-      id: `ag_${ag.id}`,
-      group: 'AI Agents',
-      label: ag.name,
-      meta: `${ag.category} · ${ag.estimatedDuration}`,
-      href: `/agents`,
-      icon: <Bot className="text-info h-4 w-4" />,
-    }));
-
-    return [
-      ...pages,
-      ...analysisEntries,
-      ...prospectEntries,
-      ...campaignEntries,
-      ...agentEntries,
-    ];
-  }, [prospects, campaigns, agents, analyses]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const dialogRef = useFocusTrap<HTMLDivElement>(true, onClose);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries;
-    return entries.filter(
-      (e) =>
-        e.label.toLowerCase().includes(q) ||
-        e.meta.toLowerCase().includes(q) ||
-        e.group.toLowerCase().includes(q),
-    );
-  }, [entries, query]);
+    if (!q) return ENTRIES;
 
-  if (!commandOpen) return null;
+    return ENTRIES.filter((entry) =>
+      [entry.label, entry.meta, entry.group]
+        .join(' ')
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [query]);
+
+  const select = (entry: CommandEntry) => {
+    onClose();
+
+    if (entry.external) {
+      window.open(entry.href, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    router.push(entry.href);
+  };
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]"
       role="dialog"
       aria-modal="true"
-      aria-label="Global command palette"
+      aria-label="Navigation search"
     >
-      <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
-        onClick={() => setCommandOpen(false)}
-        aria-hidden="true"
+      <button
+        type="button"
+        className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-label="Close navigation search"
       />
-      <div className="rounded-modal border-border-strong bg-surface shadow-elevated relative z-10 w-full max-w-xl overflow-hidden border">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="rounded-modal border-border-strong bg-surface shadow-elevated relative z-10 w-full max-w-xl overflow-hidden border focus:outline-none"
+      >
         <div className="border-border-subtle flex items-center gap-3 border-b px-4 py-3">
-          <Search className="text-text-secondary h-4 w-4" />
+          <Search className="text-text-secondary h-4 w-4 shrink-0" />
           <input
             autoFocus
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a screen, company, campaign, analysis, or AI agent..."
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                setActiveIndex((index) =>
+                  Math.min(index + 1, filtered.length - 1),
+                );
+              }
+              if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                setActiveIndex((index) => Math.max(index - 1, 0));
+              }
+              if (event.key === 'Enter' && filtered[activeIndex]) {
+                event.preventDefault();
+                select(filtered[activeIndex]);
+              }
+            }}
+            placeholder="Jump to a page or documentation topic..."
+            aria-label="Search pages and documentation"
             className="text-text-primary placeholder:text-text-disabled w-full bg-transparent text-sm focus:outline-none"
           />
-          <kbd className="rounded-control border-border-subtle bg-elevated text-text-secondary border px-1.5 py-0.5 font-mono text-[10px]">
+          <kbd className="rounded-control border-border-subtle bg-elevated text-text-muted border px-1.5 py-0.5 font-mono text-[10px]">
             ESC
           </kbd>
         </div>
@@ -197,34 +195,39 @@ export function CommandPalette() {
         <div className="max-h-[55vh] overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <p className="text-text-secondary py-10 text-center text-sm">
-              No matching routes or resources found for &ldquo;{query}&rdquo;.
+              No matches for &ldquo;{query}&rdquo;.
             </p>
           ) : (
             <div className="space-y-1">
-              {filtered.map((item) => (
+              {filtered.map((entry, index) => (
                 <button
-                  key={item.id}
+                  key={entry.id}
                   type="button"
-                  onClick={() => {
-                    setCommandOpen(false);
-                    router.push(item.href);
-                  }}
-                  className="rounded-btn hover:bg-hover flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors"
+                  onMouseEnter={() => setActiveIndex(index)}
+                  onClick={() => select(entry)}
+                  className={cn(
+                    'rounded-btn flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors',
+                    index === activeIndex ? 'bg-hover' : 'hover:bg-hover/70',
+                  )}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="border-border-subtle bg-elevated flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border">
-                      {item.icon}
+                      {entry.icon}
                     </span>
                     <div className="min-w-0">
                       <p className="text-text-primary truncate text-sm font-medium">
-                        {item.label}
+                        {entry.label}
                       </p>
                       <p className="text-text-secondary truncate text-xs">
-                        {item.group} · {item.meta}
+                        {entry.group} · {entry.meta}
                       </p>
                     </div>
                   </div>
-                  <ArrowRight className="text-text-disabled h-3.5 w-3.5 shrink-0" />
+                  {entry.external ? (
+                    <ExternalLink className="text-text-disabled h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <ArrowRight className="text-text-disabled h-3.5 w-3.5 shrink-0" />
+                  )}
                 </button>
               ))}
             </div>

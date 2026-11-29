@@ -4,7 +4,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'teal';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger';
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'icon';
   loading?: boolean;
 }
@@ -24,7 +24,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
       primary:
-        'bg-brand text-[#08090C] hover:bg-brand-hover active:scale-[0.99] shadow-sm font-semibold',
+        'bg-brand text-brand-foreground hover:bg-brand-hover shadow-sm font-semibold',
       secondary:
         'bg-elevated text-text-primary border border-border-subtle hover:bg-hover hover:border-border-strong font-medium',
       outline:
@@ -33,15 +33,14 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         'bg-transparent text-text-secondary hover:text-text-primary hover:bg-hover font-medium',
       danger:
         'bg-danger/15 text-danger border border-danger/30 hover:bg-danger/25 font-medium',
-      teal: 'bg-teal-brand text-[#0D0E11] hover:opacity-90 font-semibold',
     };
 
     const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
       xs: 'h-8 px-2.5 text-xs rounded-control gap-1.5',
       sm: 'h-9 px-3 text-xs rounded-btn gap-1.5',
       md: 'h-11 px-4 text-sm rounded-btn gap-2',
-      lg: 'h-[48px] px-5 text-sm rounded-btn gap-2',
-      icon: 'h-11 w-11 rounded-btn justify-center',
+      lg: 'h-12 px-5 text-sm rounded-btn gap-2',
+      icon: 'h-10 w-10 rounded-btn justify-center',
     };
 
     return (
@@ -50,7 +49,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         type={props.type ?? 'button'}
         disabled={disabled || loading}
         className={cn(
-          'ease-vanguard inline-flex items-center justify-center whitespace-nowrap transition-all duration-150',
+          'inline-flex items-center justify-center whitespace-nowrap transition-colors duration-150',
           'select-none disabled:pointer-events-none disabled:opacity-50',
           variants[variant],
           sizes[size],

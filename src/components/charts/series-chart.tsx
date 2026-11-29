@@ -15,17 +15,31 @@ export function SeriesChart({
   series,
   variant = 'line',
   height = 220,
+  label = 'Series chart',
 }: {
   data: ChartRow[];
   xKey: string;
   series: ChartSeries[];
   variant?: 'line' | 'area';
   height?: number;
+  label?: string;
 }) {
   const width = 720;
   const padding = { top: 14, right: 14, bottom: 30, left: 42 };
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
+
+  if (data.length === 0 || series.length === 0) {
+    return (
+      <div
+        className="text-text-muted flex items-center justify-center text-xs"
+        style={{ height }}
+      >
+        No data to display.
+      </div>
+    );
+  }
+
   const max = Math.max(
     1,
     ...data.flatMap((row) => series.map(({ key }) => Number(row[key]) || 0)),
@@ -41,7 +55,7 @@ export function SeriesChart({
       viewBox={`0 0 ${width} ${height}`}
       className="h-full w-full"
       role="img"
-      aria-label="Illustrative performance chart"
+      aria-label={label}
     >
       {[0, 1, 2, 3].map((step) => {
         const y = padding.top + (plotHeight * step) / 3;
@@ -60,7 +74,7 @@ export function SeriesChart({
               x={padding.left - 8}
               y={y + 4}
               textAnchor="end"
-              fill="var(--text-secondary)"
+              fill="var(--text-muted)"
               fontSize="10"
             >
               {value >= 1000 ? `${(value / 1000).toFixed(1)}k` : value}
@@ -68,12 +82,14 @@ export function SeriesChart({
           </g>
         );
       })}
+
       {series.map(({ key, color, fillOpacity = 0.15 }) => {
         const points = data.map(
           (row, index) => `${px(index)},${py(Number(row[key]) || 0)}`,
         );
         const path = `M ${points.join(' L ')}`;
         const areaPath = `${path} L ${px(data.length - 1)},${padding.top + plotHeight} L ${px(0)},${padding.top + plotHeight} Z`;
+
         return (
           <g key={key}>
             {variant === 'area' && (
@@ -101,13 +117,14 @@ export function SeriesChart({
           </g>
         );
       })}
+
       {data.map((row, index) => (
         <text
           key={String(row[xKey])}
           x={px(index)}
           y={height - 7}
           textAnchor="middle"
-          fill="var(--text-secondary)"
+          fill="var(--text-muted)"
           fontSize="10"
         >
           {row[xKey]}

@@ -3,7 +3,7 @@
 import React, { useId } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useFocusTrap } from '@/lib/hooks/use-focus-trap';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 interface ModalProps {
   open: boolean;
@@ -42,7 +42,7 @@ export function Modal({
       aria-labelledby={titleId}
     >
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />

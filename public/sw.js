@@ -1,4 +1,5 @@
-const CACHE_NAME = 'vanguard-static-v1';
+const CACHE_NAME = 'vanguard-starter-static-v1';
+const CACHE_PREFIX = 'vanguard-starter-static-';
 const OFFLINE_URL = '/offline.html';
 const STATIC_PATHS = new Set([
   '/manifest.webmanifest',
@@ -21,9 +22,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter(
-              (key) => key.startsWith('vanguard-static-') && key !== CACHE_NAME,
-            )
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -79,7 +78,7 @@ self.addEventListener('fetch', (event) => {
         response.type === 'basic' &&
         !/private|no-store/i.test(cacheControl)
       ) {
-        event.waitUntil(cache.put(request, response.clone()));
+        await cache.put(request, response.clone());
       }
 
       return response;

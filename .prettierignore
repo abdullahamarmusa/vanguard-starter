@@ -1,1 +1,4 @@
-﻿public/landing/index.html
+.next
+node_modules
+pnpm-lock.yaml
+drizzle/meta

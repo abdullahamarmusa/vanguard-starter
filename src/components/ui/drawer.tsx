@@ -3,7 +3,7 @@
 import React, { useId } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useFocusTrap } from '@/lib/hooks/use-focus-trap';
+import { useFocusTrap } from '@/hooks/use-focus-trap';
 
 interface DrawerProps {
   open: boolean;

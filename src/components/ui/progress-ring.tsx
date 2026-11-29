@@ -2,12 +2,13 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 interface ProgressRingProps {
-  value: number; // 0..100
+  /** 0..100 */
+  value: number;
   size?: number;
   strokeWidth?: number;
   label?: string;
   sublabel?: string;
-  accent?: 'teal' | 'brand' | 'success';
+  accent?: 'brand' | 'success' | 'info';
   className?: string;
 }
 
@@ -17,19 +18,19 @@ export function ProgressRing({
   strokeWidth = 9,
   label,
   sublabel,
-  accent = 'teal',
+  accent = 'brand',
   className,
 }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, value));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference - (clamped / 100) * circumference;
-  const gradientId = `vanguard-ring-${accent}-${size}`;
+  const gradientId = `progress-ring-${accent}-${size}`;
 
   const stops = {
-    teal: { start: '#00B6B6', end: '#22C55E' },
-    brand: { start: '#F59E0B', end: '#F97316' },
-    success: { start: '#22C55E', end: '#00B6B6' },
+    brand: { start: 'var(--brand)', end: 'var(--info)' },
+    success: { start: 'var(--success)', end: 'var(--brand)' },
+    info: { start: 'var(--info)', end: 'var(--ai)' },
   }[accent];
 
   return (
@@ -67,7 +68,7 @@ export function ProgressRing({
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
           strokeLinecap="round"
-          className="ease-vanguard transition-all duration-300"
+          className="transition-all duration-300"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">

@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1b6c80" />
-    <title>Offline · VANGUARD</title>
+    <meta name="theme-color" content="#0f766e" />
+    <title>Offline · Vanguard Starter</title>
     <style>
       :root {
         color-scheme: light;
-        font-family: system-ui, sans-serif;
-        color: #131416;
-        background: #f9fbfc;
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+        color: #0f172a;
+        background: #f6f8fa;
       }
       body {
         display: grid;
@@ -20,42 +20,67 @@
         place-items: center;
       }
       main {
-        width: min(100% - 40px, 440px);
-        padding: 28px;
-        border: 1px solid #e1e7e9;
-        border-radius: 12px;
-        background: white;
+        width: min(100% - 40px, 460px);
+        padding: 30px;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.28);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid rgba(15, 118, 110, 0.28);
+        border-radius: 999px;
+        color: #0f766e;
+        background: rgba(15, 118, 110, 0.09);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
       }
       h1 {
-        margin: 0;
-        font-size: 1.35rem;
+        margin: 14px 0 0;
+        font-size: 1.4rem;
+        letter-spacing: -0.02em;
       }
       p {
-        color: #555b5e;
-        line-height: 1.6;
+        margin: 10px 0 0;
+        color: #475569;
+        font-size: 0.9rem;
+        line-height: 1.65;
       }
       button {
         min-height: 44px;
-        padding: 0 16px;
+        margin-top: 20px;
+        padding: 0 18px;
         border: 0;
-        border-radius: 6px;
-        color: white;
-        background: #1d1f20;
+        border-radius: 8px;
+        color: #ffffff;
+        background: #0f766e;
         font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
         cursor: pointer;
       }
+      button:hover {
+        background: #115e59;
+      }
       button:focus-visible {
-        outline: 2px solid #1b6c80;
+        outline: 2px solid #0f766e;
         outline-offset: 3px;
       }
     </style>
   </head>
   <body>
     <main>
+      <span class="badge">Offline</span>
       <h1>You’re offline</h1>
       <p>
-        Reconnect to continue the product preview. This offline page contains
-        no account or workspace data.
+        This static fallback is served by the service worker. Reconnect to
+        continue using the app. No page data or AI responses are cached.
       </p>
       <button type="button" onclick="location.reload()">Try again</button>
     </main>
